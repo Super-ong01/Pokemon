@@ -1,0 +1,20 @@
+# Facebook login session - NEVER commit (anyone with it can use your account)
+fb_profile/
+api_key.txt
+
+# scraped data and caches (personal data of group members / re-creatable)
+data.db
+ocr.db
+*.db-journal
+images/
+card_refs/
+output/
+viewer.html
+feed_cache_*.json
+_debug/
+handover/
+
+# python
+.venv/
+__pycache__/
+*.pyc
