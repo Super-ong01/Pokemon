@@ -383,7 +383,7 @@ def list_cards(
             JOIN card_sets cs ON cs.set_id = c.set_id
             LEFT JOIN cards cc ON cc.card_id = c.canonical_card_id
             {where_sql}
-            ORDER BY cs.release_date DESC NULLS LAST, cs.set_code ASC, c.card_number_int ASC NULLS LAST, c.card_id ASC
+            ORDER BY (COALESCE(c.image_url, cc.image_url) IS NULL) ASC, cs.release_date DESC NULLS LAST, cs.set_code ASC, c.card_number_int ASC NULLS LAST, c.card_id ASC
             LIMIT %s OFFSET %s
             """,
             tuple(params + [limit, offset]),
