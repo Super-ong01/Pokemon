@@ -23,6 +23,7 @@ import time
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError, URLError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -59,7 +60,7 @@ def fetch_jp_set_images(
     for idx, set_code in enumerate(set_codes):
         if idx > 0 and delay > 0:
             time.sleep(delay)
-        url = TCGDEX_JA_SET_URL.format(set_code=set_code)
+        url = TCGDEX_JA_SET_URL.format(set_code=quote(set_code, safe=""))
         try:
             payload = http_get_json(url)
         except (HTTPError, URLError, ValueError, OSError) as exc:
