@@ -26,17 +26,17 @@ ON CONFLICT (lang, set_code) DO NOTHING;
 INSERT INTO cards (card_id, set_id, card_number, card_number_int, name_en, name_ja, name_th, rarity, image_url, canonical_card_id)
 VALUES
     ('ja:SV2a-201', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV2a'),
-     '201', 201, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอนex', 'Special Illustration Rare', NULL, NULL),
+     '201', 201, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอนex', 'Special Illustration Rare', 'https://assets.tcgdex.net/ja/SV/SV2a/201/high.webp', NULL),
     ('ja:SV2a-151', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV2a'),
-     '151', 151, 'Mew ex', 'ミュウex', 'มิวex', 'Double Rare', NULL, NULL),
+     '151', 151, 'Mew ex', 'ミュウex', 'มิวex', 'Double Rare', 'https://assets.tcgdex.net/ja/SV/SV2a/151/high.webp', NULL),
     ('ja:SV4a-349', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV4a'),
-     '349', 349, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอนex', 'Special Illustration Rare', NULL, NULL),
+     '349', 349, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอนex', 'Special Illustration Rare', 'https://assets.tcgdex.net/ja/SV/SV4a/349/high.webp', NULL),
     ('ja:SV8a-217', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV8a'),
-     '217', 217, 'Umbreon ex', 'ブラッキーex', 'แบล็กกีex', 'Special Illustration Rare', NULL, NULL),
+     '217', 217, 'Umbreon ex', 'ブラッキーex', 'แบล็กกีex', 'Special Illustration Rare', 'https://assets.tcgdex.net/ja/SV/SV8a/217/high.webp', NULL),
     ('ja:SV8-132', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV8'),
      '132', 132, 'Pikachu ex', 'ピカチュウex', 'พิคาชูex', 'Special Illustration Rare', NULL, NULL),
     ('ja:SV2D-096', (SELECT set_id FROM card_sets WHERE lang='JP' AND set_code='SV2D'),
-     '096', 96, 'Iono', 'ナンジャモ', 'นันจาโม', 'Special Illustration Rare', NULL, NULL),
+     '096', 96, 'Iono', 'ナンジャモ', 'นันจาโม', 'Special Illustration Rare', 'https://assets.tcgdex.net/ja/SV/SV2D/096/high.webp', NULL),
     ('en:sv3pt5-199', (SELECT set_id FROM card_sets WHERE lang='EN' AND set_code='sv3pt5'),
      '199', 199, 'Charizard ex', NULL, NULL, 'Special Illustration Rare', 'https://images.pokemontcg.io/sv3pt5/199.png', NULL),
     ('en:sv8-238', (SELECT set_id FROM card_sets WHERE lang='EN' AND set_code='sv8'),
@@ -46,7 +46,7 @@ ON CONFLICT (card_id) DO NOTHING;
 INSERT INTO cards (card_id, set_id, card_number, card_number_int, name_en, name_ja, name_th, rarity, image_url, canonical_card_id)
 VALUES
     ('th:sv2a-201', (SELECT set_id FROM card_sets WHERE lang='TH' AND set_code='sv2a'),
-     '201/165', 201, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอน ex', 'Special Illustration Rare', NULL, 'ja:SV2a-201')
+     '201/165', 201, 'Charizard ex', 'リザードンex', 'ลิซาร์ดอน ex', 'Special Illustration Rare', 'https://assets.tcgdex.net/ja/SV/SV2a/201/high.webp', 'ja:SV2a-201')
 ON CONFLICT (card_id) DO NOTHING;
 
 -- -----------------------------------------------------------------------------
