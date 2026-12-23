@@ -16,5 +16,10 @@ handover/
 
 # python
 .venv/
+.venv-api/
 __pycache__/
 *.pyc
+
+# web frontend
+web/node_modules/
+web/dist/
