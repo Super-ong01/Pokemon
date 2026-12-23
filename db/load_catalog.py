@@ -386,9 +386,9 @@ def parse_catalog(
 
 def load_to_postgres(catalog: dict[str, Any], database_url: str) -> None:
     """Upsert parsed catalog data into PostgreSQL using psycopg."""
-    import psycopg  # Imported lazily so --dry-run runs strictly on stdlib
+    from db import pg_connect  # Imported lazily so --dry-run runs strictly on stdlib
 
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             # 1. card_sets
             cur.executemany(

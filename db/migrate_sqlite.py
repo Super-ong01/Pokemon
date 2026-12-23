@@ -466,9 +466,9 @@ def extract_sqlite_dataset(
 
 def write_to_postgres(dataset: dict[str, Any], database_url: str) -> None:
     """Upsert migrated SQLite dataset into PostgreSQL in FK-safe order."""
-    import psycopg  # Imported lazily so --dry-run uses stdlib only
+    from db import pg_connect  # Imported lazily so --dry-run uses stdlib only
 
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             cur.executemany(
                 """

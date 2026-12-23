@@ -483,6 +483,22 @@ class TestFetchMarketPrices(unittest.TestCase):
                     top_imports.add(node.module.split(".")[0])
             self.assertNotIn("psycopg", top_imports, f"psycopg must be lazily imported in {rel}")
 
+    def test_pg_connect_windows_fallback_helpers(self) -> None:
+        from db import pg_connect
+
+        self.assertTrue(
+            pg_connect._is_blocked_psycopg_binary_error(
+                ImportError("DLL load failed while importing _psycopg: An Application Control policy has blocked this file.")
+            )
+        )
+        self.assertFalse(
+            pg_connect._is_blocked_psycopg_binary_error(ImportError("No module named 'psycopg'"))
+        )
+        self.assertGreater(
+            pg_connect._version_key(Path(r"C:\Program Files\PostgreSQL\18\bin")),
+            pg_connect._version_key(Path(r"C:\Program Files\PostgreSQL\16\bin")),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

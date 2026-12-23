@@ -652,10 +652,10 @@ def load_jp_lookup_from_postgres(
     database_url: str,
 ) -> dict[tuple[str, int], tuple[str, str | None, str | None]]:
     """Query existing JP cards from PostgreSQL for FK-safe canonical_card_id linking."""
-    import psycopg  # Lazy import so offline/--dry-run stays stdlib-only
+    from db import pg_connect  # Lazy import so offline/--dry-run stays stdlib-only
 
     lookup: dict[tuple[str, int], tuple[str, str | None, str | None]] = {}
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -678,9 +678,9 @@ def upsert_thai_catalog_to_postgres(
     database_url: str,
 ) -> dict[str, int]:
     """Idempotently upsert TH card_sets, cards, and card_species into PostgreSQL."""
-    import psycopg  # Lazy import so offline/--dry-run stays stdlib-only
+    from db import pg_connect  # Lazy import so offline/--dry-run stays stdlib-only
 
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             if catalog["card_sets"]:
                 cur.executemany(

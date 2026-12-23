@@ -639,9 +639,9 @@ def load_target_cards_from_postgres(
     limit: int | None = None,
 ) -> list[dict[str, Any]]:
     """Query target cards from PostgreSQL for price fetching."""
-    import psycopg  # Lazy import so offline/--dry-run stays stdlib-only
+    from db import pg_connect  # Lazy import so offline/--dry-run stays stdlib-only
 
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             if card_ids:
                 cur.execute(
@@ -712,7 +712,7 @@ def upsert_market_prices_to_postgres(
     database_url: str,
 ) -> int:
     """Idempotently upsert market_price_sources and market_prices into PostgreSQL."""
-    import psycopg  # Lazy import so offline/--dry-run stays stdlib-only
+    from db import pg_connect  # Lazy import so offline/--dry-run stays stdlib-only
 
     sources_by_code = {s["source_code"]: dict(s) for s in MARKET_PRICE_SOURCES}
     for row in price_rows:
@@ -725,7 +725,7 @@ def upsert_market_prices_to_postgres(
                 "default_currency": row["currency"],
             }
 
-    with psycopg.connect(database_url) as conn:
+    with pg_connect.connect(database_url) as conn:
         with conn.cursor() as cur:
             cur.executemany(
                 """
