@@ -208,8 +208,8 @@ def load_config():
     return cfg
 
 
-def db():
-    con = sqlite3.connect(DB_PATH)
+def db(path=None):
+    con = sqlite3.connect(path or DB_PATH)
     con.executescript(
         """
         CREATE TABLE IF NOT EXISTS posts(
@@ -699,31 +699,76 @@ def auction_ends(con, gid=None):
     return out
 
 
-def due_rechecks(con, gid, cfg, skip=()):
+ACTIVE_RECHECK_STATUSES = frozenset({"available", "auction_open"})
+CLOSED_RECHECK_STATUSES = frozenset({"sold", "auction_closed"})
+LOW_PRIORITY_POST_TYPES = frozenset({"admin_or_rules", "unrelated", "price_check", "wanted"})
+_UNSET = object()
+
+
+def _recheck_priority(con, pid, rx=_UNSET, now=None, auction_end_dt=None):
+    """Return recheck tier for a post: 0=active, 1=uncertain/pending/fallback, 2=closed/noise."""
+    if rx is _UNSET:
+        try:
+            import rules_extract as rx
+        except Exception:
+            return 1
+    if rx is None:
+        return 1
+    try:
+        meta, listings = rx.extract_post(con, pid)
+    except Exception:
+        return 1
+    statuses = [
+        "auction_closed"
+        if (item.get("status") == "auction_open" and auction_end_dt and now and now > auction_end_dt)
+        else item.get("status")
+        for item in (listings or [])
+    ]
+    if any(s in ACTIVE_RECHECK_STATUSES for s in statuses):
+        return 0
+    if statuses and all(s in CLOSED_RECHECK_STATUSES for s in statuses):
+        return 2
+    if (meta or {}).get("post_type") in LOW_PRIORITY_POST_TYPES:
+        return 2
+    return 1
+
+
+def due_rechecks(con, gid, cfg, skip=(), now=None):
     """Posts to open again even if their comment count did not change:
     - auctions whose end time just passed (to save the final bid)
     - recent posts not fully read for a while (sellers edit prices / write 'ขายแล้ว' without new comments)"""
-    now = datetime.now()
+    now = now or datetime.now()
+    skip_ids = {str(x) for x in skip} | {str(x) for x in cfg.get("skip_post_ids", [])}
     last = {pid: _dt(lf) or _dt(ls) for pid, lf, ls in
             con.execute("SELECT post_id, last_full, last_scraped FROM posts WHERE group_id=?", (gid,))}
+    ends = auction_ends(con, gid)
     auctions = []
-    for pid, end in auction_ends(con, gid).items():
+    for pid, end in ends.items():
         lf = last.get(pid)
-        if pid not in skip and now >= end + timedelta(minutes=1) and now - end < timedelta(days=2) \
+        if pid not in skip_ids and now >= end + timedelta(minutes=1) and now - end < timedelta(days=2) \
                 and (lf is None or lf < end + timedelta(minutes=1)):
             auctions.append(pid)
+    auctions_set = set(auctions)
     hours = cfg.get("recheck_recent_hours", 48)
     every = cfg.get("recheck_every_minutes", 60)
-    recent = []
+    candidates = []
     for pid, fs in con.execute("SELECT post_id, first_seen FROM posts WHERE group_id=? AND COALESCE(unavailable,0)=0",
                                (gid,)):
         fsd, lf = _dt(fs), last.get(pid)
-        if pid in skip or pid in auctions or not fsd or now - fsd > timedelta(hours=hours):
+        if pid in skip_ids or pid in auctions_set or not fsd or now - fsd > timedelta(hours=hours):
             continue
         if lf is None or now - lf > timedelta(minutes=every):
-            recent.append((lf or datetime.min, pid))
-    recent = [pid for _, pid in sorted(recent)][: cfg.get("max_rechecks_per_run", 20)]
-    return auctions, recent
+            candidates.append((pid, lf))
+    try:
+        import rules_extract as rx
+    except Exception:
+        rx = None
+    recent = [
+        (_recheck_priority(con, pid, rx, now=now, auction_end_dt=ends.get(pid)), lf or datetime.min, pid)
+        for pid, lf in candidates
+    ]
+    recent.sort()
+    return auctions, [pid for _, _, pid in recent[: cfg.get("max_rechecks_per_run", 20)]]
 
 
 def next_auction_end(con):
